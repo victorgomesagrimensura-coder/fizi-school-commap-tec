@@ -1738,195 +1738,179 @@
             if (activeNav) updateMobileSection(activeNav.innerText.replace(/\s+/g, ' ').replace(/[🗺️🍲⚠️📈🌍📄]/g, '').trim());
         };
     </script>
-<!-- ===== ComMap · Página inicial, cadastro e login ===== -->
+<!-- ===== ComMap · Página inicial, cadastro e login (tela única) ===== -->
 <style>
 :root{--o:#FF8A1F;--y:#FFC93C;--k:#0b0906;--cream:#fff3dc}
-#gate{position:fixed;inset:0;z-index:20000;overflow-y:auto;overflow-x:hidden;background:var(--k);color:var(--cream);font-family:'Outfit',sans-serif;scroll-behavior:smooth}
+#gate{position:fixed;inset:0;z-index:20000;overflow:hidden;background:var(--k);color:var(--cream);font-family:'Outfit',sans-serif;display:flex;flex-direction:column}
 #gate.g-off{display:none}
 #gate *{box-sizing:border-box}
-#gateCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-.g-shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 28% 45%,rgba(11,9,6,.05),rgba(11,9,6,.82) 72%),linear-gradient(180deg,rgba(11,9,6,.1),rgba(11,9,6,.88))}
-.g-wrap{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:0 24px}
-.g-top{display:flex;align-items:center;gap:12px;padding:22px 0}
-.g-top b{font-family:'Bricolage Grotesque','Outfit',sans-serif;font-size:1.15rem;letter-spacing:-.01em}
-.g-top span{display:block;font-size:.78rem;color:#d9c3a0}
-.g-hero{min-height:calc(100vh - 86px);display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:16px 0 170px;position:relative}
-.g-h1{font-family:'Bricolage Grotesque','Outfit',sans-serif;font-weight:800;font-size:clamp(2.3rem,5vw,4.2rem);line-height:1.03;letter-spacing:-.025em}
-.g-h1 em{font-style:normal;color:var(--y)}
-.g-lead{margin-top:20px;max-width:56ch;font-size:1.08rem;line-height:1.65;color:#ecdcc1}
-.g-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.g-btn{border:0;border-radius:14px;padding:13px 22px;font:700 .98rem 'Outfit',sans-serif;cursor:pointer;background:linear-gradient(135deg,var(--o),var(--y));color:#1a0e00;box-shadow:0 10px 28px rgba(255,138,31,.32);transition:transform .15s,box-shadow .15s}
-.g-btn:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(255,138,31,.45)}
-.g-btn.ghost{background:transparent;color:var(--cream);box-shadow:none;border:1.5px solid rgba(255,201,60,.55)}
-.g-btn.ghost:hover{background:rgba(255,201,60,.1)}
-.g-btn:focus-visible,.g-in:focus-visible,.g-stage:focus-visible,.g-seg button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
-.g-card{background:linear-gradient(#15100a,#0e0a06) padding-box,linear-gradient(135deg,var(--o),var(--y) 50%,#6b3300) border-box;border:1.5px solid transparent;border-radius:24px;padding:26px;box-shadow:0 30px 90px rgba(255,138,31,.2),0 0 0 1px rgba(0,0,0,.4);position:relative;z-index:3}
-.g-tabs{display:flex;gap:6px;background:#0a0704;border-radius:14px;padding:5px;margin-bottom:18px}
-.g-tabs button{flex:1;border:0;background:transparent;color:#cdb893;padding:10px;border-radius:10px;font:700 .92rem 'Outfit';cursor:pointer}
+#gateCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.g-shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(11,9,6,.05),rgba(11,9,6,.8) 75%)}
+.g-bar{position:relative;z-index:2;display:flex;align-items:center;gap:14px;padding:10px 22px;border-bottom:1px solid rgba(255,138,31,.25);background:rgba(11,9,6,.7);backdrop-filter:blur(10px);flex:0 0 auto}
+.g-bar img.g-logo{height:46px;width:auto}
+.g-bar b{font-family:'Bricolage Grotesque','Outfit',sans-serif;font-size:1.05rem;line-height:1.1;display:block}
+.g-bar small{font-size:.74rem;color:#d9c3a0;display:block;margin-top:2px}
+.g-bar .sp{flex:1}
+.g-uni{display:flex;align-items:center;gap:10px;text-align:right}
+.g-uni img{height:52px;width:auto;filter:drop-shadow(0 0 5px rgba(255,243,220,.55))}
+.g-main{position:relative;z-index:2;flex:1;min-height:0;display:grid;grid-template-columns:minmax(280px,1fr) minmax(340px,1.35fr) 372px;gap:16px;padding:16px 22px 18px}
+.g-panel{min-height:0;background:rgba(16,11,7,.78);backdrop-filter:blur(14px);border:1px solid rgba(255,138,31,.3);border-radius:20px;position:relative;overflow:hidden}
+/* sobre */
+.g-about{display:flex;flex-direction:column;padding:18px 20px}
+.g-tabs{display:flex;gap:6px;background:#0a0704;border-radius:12px;padding:4px;margin-bottom:14px;flex:0 0 auto}
+.g-tabs button{flex:1;border:0;background:transparent;color:#cdb893;padding:8px;border-radius:9px;font:700 .86rem 'Outfit';cursor:pointer}
 .g-tabs button.on{background:linear-gradient(135deg,var(--o),var(--y));color:#1a0e00}
-.g-card h2{font-family:'Bricolage Grotesque','Outfit';font-size:1.45rem;font-weight:800}
-.g-card p.sub{font-size:.88rem;color:#bda885;margin:4px 0 16px}
-.g-seg{display:flex;gap:8px;margin-bottom:14px}
-.g-seg button{flex:1;padding:9px;border-radius:10px;border:1.5px solid #3b2c18;background:#0a0704;color:#d9c3a0;font:600 .86rem 'Outfit';cursor:pointer}
-.g-seg button.on{border-color:var(--y);color:var(--y);background:rgba(255,201,60,.08)}
-.g-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.g-grid .full{grid-column:1/-1}
-.g-field label{display:block;font-size:.8rem;font-weight:600;color:#e8d4b0;margin-bottom:5px}
-.g-in{width:100%;padding:12px 13px;border-radius:12px;background:#080604;border:1.5px solid #3b2c18;color:#fff;font:500 .95rem 'Outfit';transition:border-color .2s,box-shadow .2s}
-.g-in:focus{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,201,60,.18);outline:none}
-.g-msg{min-height:20px;margin:10px 0 2px;font-size:.86rem;color:#ff9b8a}
-.g-msg.ok{color:#8be0a8}
-.g-card .g-btn{width:100%;margin-top:6px}
-.g-hint{font-size:.76rem;color:#a89472;margin-top:10px;line-height:1.45}
-.g-pane[hidden]{display:none}
-/* cena ilustrada */
-.g-scene{position:absolute;left:-24px;right:-24px;bottom:0;height:170px;z-index:1;pointer-events:none}
-.g-scene svg.land{position:absolute;inset:0;width:100%;height:100%}
+.g-abody{flex:1;min-height:0;overflow:auto;padding-right:4px}
+.g-abody h1{font-family:'Bricolage Grotesque','Outfit',sans-serif;font-weight:800;font-size:clamp(1.35rem,2.1vw,1.85rem);line-height:1.1;letter-spacing:-.02em;margin-bottom:10px}
+.g-abody h1 em{font-style:normal;color:var(--y)}
+.g-abody p{font-size:.9rem;line-height:1.58;color:#e6d5b6;margin-bottom:9px}
+.g-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.g-chips span{font-size:.78rem;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,201,60,.5);color:var(--y)}
+.g-ground{flex:0 0 auto;position:relative;height:84px;margin:6px -20px -18px;border-top:2px solid #4a2d0d;background:linear-gradient(#1b1005,#0e0803)}
 .g-kids{position:absolute;left:6%;right:6%;bottom:6px;display:flex;justify-content:space-between;align-items:flex-end}
-.kid{width:74px;height:auto;overflow:visible}
+.kid{width:54px;height:auto;overflow:visible}
 .kid .kb{animation:kbob 1.6s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:35px 120px}
 .kid .arm{transform-origin:50px 52px;animation:kwave 1s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
-.sun{animation:sunp 5s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
-@keyframes kbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes kbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes kwave{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
-@keyframes sunp{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-/* pilares */
-.g-sec{position:relative;z-index:2;padding:70px 0}
-.g-sec h2{font-family:'Bricolage Grotesque','Outfit';font-weight:800;font-size:clamp(1.7rem,3.4vw,2.6rem);letter-spacing:-.02em;max-width:22ch;line-height:1.08}
-.g-sec>.g-wrap>p{max-width:60ch;color:#e0cfb0;line-height:1.65;margin-top:12px}
-.g-pill{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}
-.g-pill article{background:rgba(20,14,8,.72);backdrop-filter:blur(12px);border:1px solid rgba(255,138,31,.28);border-radius:20px;padding:24px;transition:transform .25s,border-color .25s}
-.g-pill article:hover{transform:translateY(-5px);border-color:var(--y)}
-.g-pill i{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;font-style:normal;font-size:1.7rem;background:linear-gradient(135deg,var(--o),var(--y));margin-bottom:14px}
-.g-pill h3{font-weight:800;font-size:1.15rem;margin-bottom:6px}
-.g-pill p{font-size:.93rem;line-height:1.6;color:#d8c6a6}
-/* jornada */
-.g-map-wrap{margin-top:26px;border-radius:24px;overflow:hidden;border:1.5px solid rgba(255,201,60,.4);box-shadow:0 30px 80px rgba(0,0,0,.6);position:relative;background:#050403}
-#gMap{height:min(60vh,540px);min-height:360px;background:#050403}
-.g-cap{position:absolute;left:16px;bottom:16px;max-width:min(380px,calc(100% - 32px));z-index:900;background:rgba(11,9,6,.9);backdrop-filter:blur(10px);border:1px solid rgba(255,201,60,.45);border-radius:16px;padding:14px 16px}
-.g-cap b{display:block;font-family:'Bricolage Grotesque','Outfit';font-size:1.1rem;color:var(--y)}
-.g-cap span{font-size:.88rem;color:#e6d5b6;line-height:1.5}
-.g-stages{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
-.g-stage{border:1.5px solid #4a361c;background:rgba(20,14,8,.8);color:#e8d4b0;border-radius:999px;padding:8px 15px;font:600 .85rem 'Outfit';cursor:pointer;transition:all .2s}
+/* mapa */
+.g-mapp{padding:0}
+#gMap{position:absolute;inset:0;background:#1a1612}
+.g-ov{position:absolute;z-index:900;left:12px;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
+.g-ov>*{pointer-events:auto}
+.g-stage{border:1.5px solid rgba(255,201,60,.35);background:rgba(11,9,6,.88);color:#f1dfbd;border-radius:999px;padding:6px 12px;font:600 .8rem 'Outfit',sans-serif;cursor:pointer}
 .g-stage.on{background:linear-gradient(135deg,var(--o),var(--y));color:#1a0e00;border-color:transparent}
+.g-play{margin-left:auto;border:0;border-radius:999px;padding:7px 14px;font:700 .8rem 'Outfit';cursor:pointer;background:linear-gradient(135deg,var(--o),var(--y));color:#1a0e00}
+.g-cap{position:absolute;z-index:900;left:12px;bottom:12px;max-width:min(330px,calc(100% - 24px));background:rgba(11,9,6,.92);border:1px solid rgba(255,201,60,.45);border-radius:14px;padding:11px 14px}
+.g-cap b{display:block;font-family:'Bricolage Grotesque','Outfit';font-size:1rem;color:var(--y)}
+.g-cap span{font-size:.84rem;color:#e6d5b6;line-height:1.45}
 .g-pin{width:22px;height:22px;border-radius:50%;background:var(--y);border:3px solid var(--o);box-shadow:0 0 0 0 rgba(255,138,31,.7);animation:pin 1.8s infinite}
 @keyframes pin{70%{box-shadow:0 0 0 22px rgba(255,138,31,0)}100%{box-shadow:0 0 0 0 rgba(255,138,31,0)}}
-.g-foot{position:relative;z-index:2;text-align:center;padding:30px 24px 40px;font-size:.8rem;color:#a89472;border-top:1px solid rgba(255,138,31,.2)}
+.g-mapp .leaflet-control-zoom{margin-top:56px!important}
+/* login */
+.g-card{padding:16px 18px;overflow:auto;display:flex;flex-direction:column;background:linear-gradient(#15100a,#0e0a06) padding-box,linear-gradient(135deg,var(--o),var(--y) 50%,#6b3300) border-box;border:1.5px solid transparent;box-shadow:0 20px 70px rgba(255,138,31,.2)}
+.g-card .brand{display:flex;justify-content:center;margin-bottom:8px}
+.g-card .brand img{height:74px;width:auto}
+.g-card h2{font-family:'Bricolage Grotesque','Outfit';font-size:1.25rem;font-weight:800;text-align:center}
+.g-card p.sub{font-size:.82rem;color:#bda885;margin:2px 0 10px;text-align:center}
+.g-seg{display:flex;gap:8px;margin-bottom:10px}
+.g-seg button{flex:1;padding:7px;border-radius:10px;border:1.5px solid #3b2c18;background:#0a0704;color:#d9c3a0;font:600 .82rem 'Outfit';cursor:pointer}
+.g-seg button.on{border-color:var(--y);color:var(--y);background:rgba(255,201,60,.08)}
+.g-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.g-grid .full{grid-column:1/-1}
+.g-field label{display:block;font-size:.76rem;font-weight:600;color:#e8d4b0;margin-bottom:3px}
+.g-in{width:100%;padding:9px 11px;border-radius:10px;background:#080604;border:1.5px solid #3b2c18;color:#fff;font:500 .9rem 'Outfit'}
+.g-in:focus{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,201,60,.18);outline:none}
+.g-btn{border:0;border-radius:12px;padding:11px 18px;width:100%;font:700 .94rem 'Outfit',sans-serif;cursor:pointer;background:linear-gradient(135deg,var(--o),var(--y));color:#1a0e00;box-shadow:0 8px 24px rgba(255,138,31,.3);transition:transform .15s}
+.g-btn:hover{transform:translateY(-1px)}
+.g-btn:focus-visible,.g-in:focus-visible,.g-stage:focus-visible,.g-tabs button:focus-visible,.g-seg button:focus-visible,.g-play:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.g-msg{min-height:18px;margin:6px 0 2px;font-size:.82rem;color:#ff9b8a}
+.g-msg.ok{color:#8be0a8}
+.g-hint{font-size:.74rem;color:#a89472;margin-top:8px;line-height:1.4;text-align:center}
+.g-pane[hidden]{display:none}
 #gToast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);opacity:0;z-index:30000;background:linear-gradient(135deg,var(--o),var(--y));color:#1a0e00;font:700 .95rem 'Outfit';padding:12px 22px;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.5);transition:all .35s;pointer-events:none}
 #gToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-/* perfil usuário: sem casos críticos nem exportação */
 body.role-user #link-tab-alerts,body.role-user #sidebar-export-filtered,body.role-user #tab-alerts{display:none!important}
-/* arte 3D no topo do dashboard */
 .hero-banner{position:relative;overflow:hidden;min-height:250px}
 .hero-banner>*:not(.hero-art){position:relative;z-index:2}
 .hero-art{position:absolute;right:0;top:0;bottom:0;width:44%;z-index:1;pointer-events:none}
 .hero-art canvas{width:100%;height:100%;display:block}
 .hero-kids{position:absolute;right:4%;bottom:4px;display:flex;gap:6px;align-items:flex-end}
 .hero-kids .kid{width:62px}
-@media(max-width:960px){.g-hero{grid-template-columns:1fr;padding-bottom:200px}.g-pill{grid-template-columns:1fr}.hero-art{width:100%;opacity:.35}.hero-kids{display:none}}
-@media(max-width:520px){.g-grid{grid-template-columns:1fr}.kid{width:54px}.g-kids .k3,.g-kids .k4{display:none}}
-@media(prefers-reduced-motion:reduce){.kid .kb,.kid .arm,.sun,.g-pin{animation:none}#gate{scroll-behavior:auto}}
+/* telas menores: empilha e permite rolar */
+@media(max-width:1100px),(max-height:620px){
+ #gate{overflow-y:auto}.g-main{display:flex;flex-direction:column;flex:0 0 auto}
+ .g-mapp{height:62vh;min-height:340px;flex:0 0 auto}.g-about{flex:0 0 auto}.g-abody{overflow:visible}.g-card{order:-1;overflow:visible}
+ .g-uni small{display:none}.hero-art{width:100%;opacity:.35}.hero-kids{display:none}}
+@media(max-height:760px) and (min-width:1101px){.g-ground{display:none}.g-card .brand img{height:56px}}
+@media(prefers-reduced-motion:reduce){.kid .kb,.kid .arm,.g-pin{animation:none}}
 </style>
 
 <div id="gate" role="dialog" aria-label="Boas-vindas ao ComMap">
   <canvas id="gateCanvas" aria-hidden="true"></canvas>
   <div class="g-shade"></div>
 
-  <div class="g-wrap">
-    <div class="g-top">
-      <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#FF8A1F"/><circle cx="21" cy="21" r="9" fill="#FFC93C"/><path d="M21 3v6M21 33v6M3 21h6M33 21h6M8 8l4 4M30 30l4 4M34 8l-4 4M12 30l-4 4" stroke="#0b0906" stroke-width="2.4" stroke-linecap="round"/></svg>
-      <div><b>ComMap-TEC</b><span>Friends of Fizi · Kabiria, Nairóbi</span></div>
+  <header class="g-bar">
+    <img class="g-logo" src="/static/1_logo_color_ComMap.png" alt="ComMap" onerror="this.style.display='none'">
+    <div><b>ComMap-TEC · Fizi School</b><small>Kabiria, Nairóbi, Quênia</small></div>
+    <span class="sp"></span>
+    <div class="g-uni">
+      <div><b style="font-size:.9rem">Universidade Federal da Bahia</b><small>Escola Politécnica · PPEC</small></div>
+      <img src="/static/brasao_ufba.png" alt="Brasão da UFBA" onerror="this.style.display='none'">
     </div>
+  </header>
 
-    <section class="g-hero">
-      <div>
-        <h1 class="g-h1">Uma escola, uma refeição e um caminho <em>para cada criança de Kabiria.</em></h1>
-        <p class="g-lead">A Fizi School fica em Kabiria, comunidade de baixa renda em Nairóbi, no Quênia. Lá, crianças refugiadas e de famílias vulneráveis encontram sala de aula, comida e acolhimento para recomeçar. Este painel transforma as respostas das famílias em mapas e gráficos para que cada decisão da escola parta de dados reais.</p>
-        <div class="g-cta">
-          <button class="g-btn" onclick="document.getElementById('gUser')?.focus()" type="button">Acessar o painel</button>
-          <button class="g-btn ghost" onclick="document.getElementById('gJourney').scrollIntoView()" type="button">Ver o caminho até a escola</button>
-        </div>
+  <main class="g-main">
+    <section class="g-panel g-about" aria-label="Sobre os projetos">
+      <div class="g-tabs" role="tablist">
+        <button type="button" id="aTabF" class="on" role="tab" onclick="gAbout('f')">Fizi School</button>
+        <button type="button" id="aTabC" role="tab" onclick="gAbout('c')">Projeto ComMap</button>
+      </div>
+      <div class="g-abody" id="aBodyF">
+        <h1>Uma escola, uma refeição e um caminho <em>para cada criança de Kabiria.</em></h1>
+        <p>A Fizi School fica em Kabiria, comunidade de baixa renda de Nairóbi, no Quênia. Lá, crianças refugiadas e de famílias vulneráveis encontram sala de aula, comida e acolhimento para recomeçar a vida pela educação.</p>
+        <p>Para a escola funcionar, a criança precisa chegar bem alimentada e ter a família por perto. Por isso o trabalho inclui refeições, material escolar e apoio às mães e cuidadores, com iniciativas de renda e empreendedorismo.</p>
+        <div class="g-chips"><span>📚 Aprender</span><span>🍲 Comer bem</span><span>🌱 Fortalecer as famílias</span></div>
+      </div>
+      <div class="g-abody" id="aBodyC" hidden>
+        <h1>Dados que ajudam a escola a <em>enxergar cada família.</em></h1>
+        <p>O ComMap é uma colaboração internacional ligada ao PPEC, programa de pós-graduação da Escola Politécnica da UFBA. Junto com a Fizi School, aplicamos um questionário às famílias dos alunos para avaliar o risco alimentar.</p>
+        <p>O formulário reúne idade, gênero, identidade e local de nascimento da criança, série, como ela chega à escola, quais refeições ela tem em casa de segunda a sexta e no fim de semana, e a localização da casa. Na primeira versão, são 151 registros de crianças.</p>
+        <p>Este painel cruza essas respostas em mapas, distâncias e gráficos. Assim, a escola vê onde estão as crianças com menos refeições e decide onde apoiar primeiro.</p>
+        <div class="g-chips"><span>🗺️ Mapas</span><span>🍲 Risco alimentar</span><span>🚶 Acesso à escola</span></div>
+      </div>
+      <div class="g-ground" aria-hidden="true"><div class="g-kids" id="gKids"></div></div>
+    </section>
+
+    <section class="g-panel g-mapp" aria-label="Mapa interativo até a Fizi School">
+      <div id="gMap"></div>
+      <div class="g-ov" id="gStages"></div>
+      <div class="g-cap" aria-live="polite"><b id="gCapT">O planeta</b><span id="gCapD">Começamos de longe.</span></div>
+    </section>
+
+    <section class="g-panel g-card" aria-label="Acesso ao painel">
+      <div class="brand"><img src="/static/1_logo_color_ComMap.png" alt="Logo do ComMap" onerror="this.style.display='none'"></div>
+      <div class="g-tabs" role="tablist">
+        <button type="button" id="tabIn" class="on" role="tab" onclick="gTab('in')">Entrar</button>
+        <button type="button" id="tabUp" role="tab" onclick="gTab('up')">Criar conta</button>
       </div>
 
-      <div class="g-card">
-        <div class="g-tabs" role="tablist">
-          <button type="button" id="tabIn" class="on" role="tab" onclick="gTab('in')">Entrar</button>
-          <button type="button" id="tabUp" role="tab" onclick="gTab('up')">Criar conta</button>
+      <div class="g-pane" id="paneIn">
+        <h2>Acesse o painel</h2>
+        <p class="sub">Escolha como deseja entrar.</p>
+        <div class="g-seg" id="gSeg">
+          <button type="button" class="on" data-role="user" onclick="gRole('user')">Usuário</button>
+          <button type="button" data-role="admin" onclick="gRole('admin')">Administrador</button>
         </div>
+        <form onsubmit="gLogin(event)" autocomplete="on">
+          <div class="g-field"><label for="gUser" id="gUserLbl">Login ou e-mail</label><input class="g-in" id="gUser" autocomplete="username" required></div>
+          <div class="g-field" style="margin-top:8px"><label for="gPass">Senha</label><input class="g-in" id="gPass" type="password" autocomplete="current-password" required></div>
+          <div class="g-msg" id="gMsgIn" role="alert"></div>
+          <button class="g-btn" type="submit">Entrar no painel</button>
+        </form>
+        <p class="g-hint" id="gHintIn">Ainda não tem conta? Use “Criar conta”. Usuários visualizam todos os gráficos e mapas da base escolhida.</p>
+      </div>
 
-        <div class="g-pane" id="paneIn">
-          <h2>Bem-vindo de volta</h2>
-          <p class="sub">Escolha como deseja entrar.</p>
-          <div class="g-seg" id="gSeg">
-            <button type="button" class="on" data-role="user" onclick="gRole('user')">Usuário</button>
-            <button type="button" data-role="admin" onclick="gRole('admin')">Administrador</button>
+      <div class="g-pane" id="paneUp" hidden>
+        <h2>Crie seu acesso</h2>
+        <p class="sub">Leva menos de um minuto.</p>
+        <form onsubmit="gRegister(event)" autocomplete="on">
+          <div class="g-grid">
+            <div class="g-field full"><label for="rName">Nome completo</label><input class="g-in" id="rName" autocomplete="name" required minlength="2" maxlength="120"></div>
+            <div class="g-field"><label for="rAge">Idade</label><input class="g-in" id="rAge" type="number" min="1" max="120" required></div>
+            <div class="g-field"><label for="rPhone">Telefone</label><input class="g-in" id="rPhone" type="tel" autocomplete="tel" required></div>
+            <div class="g-field full"><label for="rAddr">Endereço</label><input class="g-in" id="rAddr" autocomplete="street-address" required maxlength="300"></div>
+            <div class="g-field full"><label for="rEmail">E-mail</label><input class="g-in" id="rEmail" type="email" autocomplete="email" required></div>
+            <div class="g-field"><label for="rLogin">Login</label><input class="g-in" id="rLogin" autocomplete="username" required minlength="3" maxlength="40" pattern="[A-Za-z0-9_.\-]+" title="Letras, números, ponto, hífen ou sublinhado"></div>
+            <div class="g-field"><label for="rPass">Senha</label><input class="g-in" id="rPass" type="password" autocomplete="new-password" required minlength="8"></div>
           </div>
-          <form onsubmit="gLogin(event)" autocomplete="on">
-            <div class="g-field"><label for="gUser" id="gUserLbl">Login ou e-mail</label><input class="g-in" id="gUser" autocomplete="username" required></div>
-            <div class="g-field" style="margin-top:12px"><label for="gPass">Senha</label><input class="g-in" id="gPass" type="password" autocomplete="current-password" required></div>
-            <div class="g-msg" id="gMsgIn" role="alert"></div>
-            <button class="g-btn" type="submit">Entrar no painel</button>
-          </form>
-          <p class="g-hint" id="gHintIn">Ainda não tem conta? Use “Criar conta” acima. Usuários visualizam todos os gráficos e mapas da base escolhida.</p>
-        </div>
-
-        <div class="g-pane" id="paneUp" hidden>
-          <h2>Crie seu acesso</h2>
-          <p class="sub">Leva menos de um minuto.</p>
-          <form onsubmit="gRegister(event)" autocomplete="on">
-            <div class="g-grid">
-              <div class="g-field full"><label for="rName">Nome completo</label><input class="g-in" id="rName" autocomplete="name" required minlength="2" maxlength="120"></div>
-              <div class="g-field"><label for="rAge">Idade</label><input class="g-in" id="rAge" type="number" min="1" max="120" required></div>
-              <div class="g-field"><label for="rPhone">Telefone</label><input class="g-in" id="rPhone" type="tel" autocomplete="tel" placeholder="+55 71 90000-0000" required></div>
-              <div class="g-field full"><label for="rAddr">Endereço</label><input class="g-in" id="rAddr" autocomplete="street-address" required maxlength="300"></div>
-              <div class="g-field full"><label for="rEmail">E-mail</label><input class="g-in" id="rEmail" type="email" autocomplete="email" required></div>
-              <div class="g-field"><label for="rLogin">Login</label><input class="g-in" id="rLogin" autocomplete="username" required minlength="3" maxlength="40" pattern="[A-Za-z0-9_.\-]+" title="Letras, números, ponto, hífen ou sublinhado"></div>
-              <div class="g-field"><label for="rPass">Senha</label><input class="g-in" id="rPass" type="password" autocomplete="new-password" required minlength="8"></div>
-            </div>
-            <div class="g-msg" id="gMsgUp" role="alert"></div>
-            <button class="g-btn" type="submit">Criar conta e entrar</button>
-          </form>
-          <p class="g-hint">A senha tem no mínimo 8 caracteres e é guardada criptografada.</p>
-        </div>
-      </div>
-
-      <div class="g-scene" aria-hidden="true">
-        <svg class="land" viewBox="0 0 1200 170" preserveAspectRatio="none">
-          <circle class="sun" cx="1010" cy="60" r="34" fill="#FFC93C"/><circle class="sun" cx="1010" cy="60" r="52" fill="#FF8A1F" opacity=".22"/>
-          <path d="M0 120 C180 80 320 130 520 105 S900 70 1200 112 V170 H0Z" fill="#2a1604"/>
-          <path d="M0 145 C240 118 420 150 640 132 S1000 112 1200 140 V170 H0Z" fill="#150a02"/>
-          <g transform="translate(120 70)"><path d="M0 52 V30 M0 36 Q-18 26 -34 30 M0 34 Q18 22 40 28" stroke="#3a2008" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="-4" cy="22" rx="48" ry="11" fill="#5a3410"/></g>
-          <g transform="translate(560 78)"><rect x="0" y="28" width="150" height="46" fill="#FF8A1F"/><path d="M-10 30 L75 0 L160 30Z" fill="#FFC93C"/><rect x="62" y="46" width="26" height="28" fill="#0b0906"/><rect x="14" y="40" width="26" height="18" fill="#0b0906"/><rect x="110" y="40" width="26" height="18" fill="#0b0906"/><path d="M75 0 V-26" stroke="#fff3dc" stroke-width="3"/><path d="M75 -26 h26 l-6 7 6 7 h-26z" fill="#FFC93C"/></g>
-        </svg>
-        <div class="g-kids" id="gKids"></div>
+          <div class="g-msg" id="gMsgUp" role="alert"></div>
+          <button class="g-btn" type="submit">Criar conta e entrar</button>
+        </form>
+        <p class="g-hint">Senha com no mínimo 8 caracteres, guardada criptografada.</p>
       </div>
     </section>
-  </div>
-
-  <section class="g-sec">
-    <div class="g-wrap">
-      <h2>O que acontece dentro da Fizi School</h2>
-      <p>A escola nasceu da convicção de que a educação reconstrói vidas. Para isso funcionar, a criança precisa estar bem alimentada, segura e acompanhada pela família.</p>
-      <div class="g-pill">
-        <article><i>📚</i><h3>Aprender</h3><p>Aulas que dão às crianças, muitas delas refugiadas, um lugar estável para estudar e voltar a sonhar com o futuro.</p></article>
-        <article><i>🍲</i><h3>Comer bem</h3><p>Refeições e materiais escolares ajudam a criança a ficar na escola e a render mais em sala de aula.</p></article>
-        <article><i>🌱</i><h3>Fortalecer as famílias</h3><p>Apoio às mães e cuidadores, incluindo iniciativas de renda e empreendedorismo, para que o ciclo da pobreza seja quebrado em casa.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <section class="g-sec" id="gJourney" style="padding-top:20px">
-    <div class="g-wrap">
-      <h2>Do mapa-múndi até a porta da escola</h2>
-      <p>Acompanhe a viagem: do planeta ao continente, do país à cidade, do bairro até a Fizi School.</p>
-      <div class="g-stages" id="gStages"></div>
-      <div class="g-map-wrap"><div id="gMap" aria-label="Mapa interativo até a Fizi School"></div>
-        <div class="g-cap" aria-live="polite"><b id="gCapT">O planeta</b><span id="gCapD">Começamos de longe.</span></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="g-foot">Plataforma desenvolvida pela Engenharia da UFBA e ComMap-Edu · © 2026 Friends of Fizi Kabiria</div>
+  </main>
 </div>
 <div id="gToast" role="status"></div>
 
@@ -1977,36 +1961,45 @@ function mountScene(canvas,opt){opt=opt||{};
   var p=(t*.8)%1;ring.scale.setScalar(1+p*2);ring.material.opacity=1-p;
   C.position.x=(opt.cx||0)+mxp*.5;C.position.y=-myp*.35;C.lookAt(G.position.x*.4,0,0);R.render(S,C);}
  return{start:function(){if(on)return;on=true;fit();raf=requestAnimationFrame(frame);},stop:function(){on=false;cancelAnimationFrame(raf);}};}
-var gateScene=mountScene(document.getElementById('gateCanvas'),{gx:1.5,k:1.15,z:6.4});gateScene.start();
+var gateScene=mountScene(document.getElementById('gateCanvas'),{gx:0,k:1.35,z:6.6});gateScene.start();
 var heroScene=null;
 
-/* ---------- jornada no mapa ---------- */
+/* ---------- sobre: abas ---------- */
+function gAbout(w){var c=w==='c';document.getElementById('aBodyF').hidden=c;document.getElementById('aBodyC').hidden=!c;
+ document.getElementById('aTabF').classList.toggle('on',!c);document.getElementById('aTabC').classList.toggle('on',c);}
+
+/* ---------- jornada no mapa (tiles Esri, sem chave de API) ---------- */
 var STAGES=[
- {n:'Mundo',t:'O planeta',d:'Começamos de longe: o mundo visto de cima.',c:[15,10],z:2},
+ {n:'Mundo',t:'O planeta',d:'Começamos de longe: o mundo visto de cima.',c:[15,12],z:2},
  {n:'África',t:'Continente africano',d:'No leste da África, onde a linha do Equador atravessa savanas e cidades.',c:[2,22],z:3},
  {n:'Quênia',t:'Quênia',d:'País da África Oriental, com capital em Nairóbi.',c:[0.3,37.9],z:6},
  {n:'Nairóbi',t:'Condado de Nairóbi',d:'No Quênia, os condados fazem o papel de estados. Nairóbi é a capital e a maior cidade do país.',c:[-1.2921,36.8219],z:10},
  {n:'Kabiria',t:'Kabiria, em Dagoretti',d:'Comunidade de baixa renda no lado oeste de Nairóbi.',c:[-1.2905,36.7260],z:14},
  {n:'Fizi School',t:'Fizi School',d:'Chegamos: é aqui que as crianças estudam, comem e crescem juntas.',c:[-1.29101945,36.72075857],z:17}];
-var gMap=null,gIdx=0,gTimer=null,gDark,gSat;
-function gStage(i,fly){gIdx=i;var s=STAGES[i];
+var gMap=null,gTimer=null,gSat=null,gBase=null,gOsm=null,gAuto=true;
+function gStage(i,fly){var s=STAGES[i];
  document.querySelectorAll('.g-stage').forEach(function(b,k){b.classList.toggle('on',k===i);});
  document.getElementById('gCapT').textContent=s.t;document.getElementById('gCapD').textContent=s.d;
  if(!gMap)return;
  if(i>=4){if(!gMap.hasLayer(gSat))gSat.addTo(gMap);}else if(gMap.hasLayer(gSat))gMap.removeLayer(gSat);
- if(fly===false)gMap.setView(s.c,s.z);else gMap.flyTo(s.c,s.z,{duration:2.6});}
-function gPlay(){clearInterval(gTimer);gStage(0,false);var i=0;gTimer=setInterval(function(){i++;if(i>=STAGES.length){clearInterval(gTimer);return;}gStage(i);},3800);}
+ if(fly===false)gMap.setView(s.c,s.z);else gMap.flyTo(s.c,s.z,{duration:2});}
+function gStop(){clearInterval(gTimer);}
+function gPlay(){gStop();gStage(0,false);var i=0;gTimer=setInterval(function(){i++;if(i>=STAGES.length){gStop();return;}gStage(i);},3400);}
 (function(){var box=document.getElementById('gStages');
- box.innerHTML=STAGES.map(function(s,i){return '<button type="button" class="g-stage'+(i?'':' on')+'" onclick="clearInterval(gTimer);gStage('+i+')">'+s.n+'</button>';}).join('')+'<button type="button" class="g-btn" style="width:auto;margin:0 0 0 auto;padding:9px 18px" onclick="gPlay()">▶ Iniciar a viagem</button>';
- var started=false;
- function init(){if(started||!window.L)return;started=true;
-  gMap=L.map('gMap',{zoomControl:true,scrollWheelZoom:false,worldCopyJump:true,minZoom:2}).setView(STAGES[0].c,STAGES[0].z);
-  gDark=L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap · © CARTO',maxZoom:19}).addTo(gMap);
-  gSat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Imagery © Esri',maxZoom:19});
-  var pin=L.divIcon({className:'',html:'<div class="g-pin"></div>',iconSize:[22,22],iconAnchor:[11,11]});
-  L.marker(STAGES[5].c,{icon:pin}).addTo(gMap).bindPopup('<b>Fizi School</b><br>Kabiria, Nairóbi, Quênia');
-  setTimeout(function(){gMap.invalidateSize();},200);}
- if('IntersectionObserver' in window){new IntersectionObserver(function(e,o){if(e[0].isIntersecting){init();gPlay();o.disconnect();}},{root:document.getElementById('gate'),threshold:.35}).observe(document.getElementById('gMap'));}else{init();}
+ box.innerHTML=STAGES.map(function(s,i){return '<button type="button" class="g-stage'+(i?'':' on')+'" onclick="gStop();gStage('+i+')">'+s.n+'</button>';}).join('')+'<button type="button" class="g-play" onclick="gPlay()">▶ Reiniciar viagem</button>';
+ if(!window.L)return;
+ gMap=L.map('gMap',{zoomControl:true,scrollWheelZoom:false,worldCopyJump:true,minZoom:2,zoomSnap:.5,fadeAnimation:false}).setView(STAGES[0].c,STAGES[0].z);
+ var opt={keepBuffer:6,updateWhenIdle:false,updateWhenZooming:false,maxZoom:19};
+ gBase=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',Object.assign({attribution:'Tiles © Esri',maxNativeZoom:16},opt)).addTo(gMap);
+ gBase.on('tileerror',function(){if(!gOsm){gOsm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(gMap);gOsm.bringToBack();}});
+ gSat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',Object.assign({attribution:'Imagery © Esri',maxNativeZoom:18},opt));
+ var pin=L.divIcon({className:'',html:'<div class="g-pin"></div>',iconSize:[22,22],iconAnchor:[11,11]});
+ L.marker(STAGES[5].c,{icon:pin}).addTo(gMap).bindPopup('<b>Fizi School</b><br>Kabiria, Nairóbi, Quênia');
+ [150,500,1200].forEach(function(t){setTimeout(function(){gMap.invalidateSize();},t);});
+ /* aquece os tiles da escola em segundo plano para a chegada não ficar vazia */
+ [[4,14],[5,17]].forEach(function(p){var im=new Image();var c=STAGES[p[0]].c,z=p[1],n=Math.pow(2,z),x=Math.floor((c[1]+180)/360*n),la=c[0]*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n);
+  im.src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;});
+ setTimeout(function(){if(!document.getElementById('gate').classList.contains('g-off'))gPlay();},1800);
 })();
 
 /* ---------- cadastro e login ---------- */
@@ -2030,7 +2023,7 @@ async function gRegister(ev){ev.preventDefault();var f=ev.target;gMsg('gMsgUp','
 function enterApp(role,name){
  document.body.classList.toggle('role-user',role!=='admin');
  if(role==='admin'){isAdmin=true;document.getElementById('app-body').classList.add('edit-mode');toggleEditableElements(true);}
- document.getElementById('gate').classList.add('g-off');gateScene.stop();clearInterval(gTimer);
+ document.getElementById('gate').classList.add('g-off');gateScene.stop();gStop();
  loadDatasetsLocal();
  if(!heroScene){heroScene=mountScene(document.getElementById('heroCanvas'),{gx:0,k:.78,z:6.6});
   document.getElementById('heroKids').innerHTML=[KIDS[0],KIDS[1],KIDS[2]].map(function(k,i){k.n=i;return kid(k);}).join('');}
