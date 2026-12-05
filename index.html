@@ -14,6 +14,7 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&display=swap" rel="stylesheet">
 
     <style>
@@ -765,6 +766,7 @@
 
             <section id="tab-dashboard" class="page-section active p-0">
                 <div class="hero-banner">
+                    <div class="hero-art" aria-hidden="true"><canvas id="heroCanvas"></canvas><div class="hero-kids" id="heroKids"></div></div>
                     <div class="hero-top-controls">
                         <label class="font-bold text-xs" for="datasetFilter">Base de dados</label>
                         <select id="datasetFilter" class="toolbar-select" onchange="applyDatasetFilter()"><option value="all">Todas as bases de dados</option></select>
@@ -998,8 +1000,8 @@
                 <p id="footer-p1" class="font-bold editable text-[var(--color-primary)]">Plataforma Tecnológica Desenvolvida por Universidade Federal da Bahia Engenharia & ComMap - Edu.</p>
                 <p id="footer-p2" class="editable mt-1">© 2026 Friends of Fizi Kabiria. Arquitetura de Dados para Impacto Social e Cartografia.</p>
             </div>
-            <button id="footer-lock-btn" onclick="openLogin()" class="p-3 bg-white/5 rounded-full hover:bg-white/10 transition" title="Acessar Sistema Central">
-                🔒
+            <button id="footer-lock-btn" onclick="gateLogout()" class="p-3 bg-white/5 rounded-full hover:bg-white/10 transition" title="Sair do sistema">
+                Sair 🚪
             </button>
         </footer>
     </main>
@@ -1101,7 +1103,7 @@
         }
         async function saveDatasetLocal(ds){ await apiRequest('/api/datasets/'+encodeURIComponent(ds.name),{method:'PUT',body:JSON.stringify(ds)}); }
         async function loadDatasetsLocal(){try{const result=await apiRequest('/api/datasets');const rows=result.datasets||[];if(rows.length){importedDatasets=rows;globalLastDataCache=getAllRows();refreshDatasetSelectors();processEngineeringData(globalLastDataCache);document.getElementById('db-status-indicator').innerText=`${globalLastDataCache.length} registros • ${importedDatasets.length} base(s) de dados`; } else {document.getElementById('db-status-indicator').innerText='● Banco online conectado — aguardando importação';}}catch(e){console.warn('Banco online indisponível',e);document.getElementById('db-status-indicator').innerText='● Erro ao conectar ao banco online';}}
-        window.addEventListener('DOMContentLoaded',()=>{loadDatasetsLocal();loadCmsContent();});
+        window.addEventListener('DOMContentLoaded',()=>{loadCmsContent();});
         const THEME_COLORS = ['#E57C23', '#025464', '#E8AA42', '#A64B2A', '#4A7c59', '#6867ac', '#bf4f74', '#10b981', '#3b82f6', '#f59e0b'];
         
         let map;
@@ -1736,5 +1738,315 @@
             if (activeNav) updateMobileSection(activeNav.innerText.replace(/\s+/g, ' ').replace(/[🗺️🍲⚠️📈🌍📄]/g, '').trim());
         };
     </script>
+<!-- ===== ComMap · Página inicial, cadastro e login ===== -->
+<style>
+:root{--o:#FF8A1F;--y:#FFC93C;--k:#0b0906;--cream:#fff3dc}
+#gate{position:fixed;inset:0;z-index:20000;overflow-y:auto;overflow-x:hidden;background:var(--k);color:var(--cream);font-family:'Outfit',sans-serif;scroll-behavior:smooth}
+#gate.g-off{display:none}
+#gate *{box-sizing:border-box}
+#gateCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.g-shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 28% 45%,rgba(11,9,6,.05),rgba(11,9,6,.82) 72%),linear-gradient(180deg,rgba(11,9,6,.1),rgba(11,9,6,.88))}
+.g-wrap{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:0 24px}
+.g-top{display:flex;align-items:center;gap:12px;padding:22px 0}
+.g-top b{font-family:'Bricolage Grotesque','Outfit',sans-serif;font-size:1.15rem;letter-spacing:-.01em}
+.g-top span{display:block;font-size:.78rem;color:#d9c3a0}
+.g-hero{min-height:calc(100vh - 86px);display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:16px 0 170px;position:relative}
+.g-h1{font-family:'Bricolage Grotesque','Outfit',sans-serif;font-weight:800;font-size:clamp(2.3rem,5vw,4.2rem);line-height:1.03;letter-spacing:-.025em}
+.g-h1 em{font-style:normal;color:var(--y)}
+.g-lead{margin-top:20px;max-width:56ch;font-size:1.08rem;line-height:1.65;color:#ecdcc1}
+.g-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.g-btn{border:0;border-radius:14px;padding:13px 22px;font:700 .98rem 'Outfit',sans-serif;cursor:pointer;background:linear-gradient(135deg,var(--o),var(--y));color:#1a0e00;box-shadow:0 10px 28px rgba(255,138,31,.32);transition:transform .15s,box-shadow .15s}
+.g-btn:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(255,138,31,.45)}
+.g-btn.ghost{background:transparent;color:var(--cream);box-shadow:none;border:1.5px solid rgba(255,201,60,.55)}
+.g-btn.ghost:hover{background:rgba(255,201,60,.1)}
+.g-btn:focus-visible,.g-in:focus-visible,.g-stage:focus-visible,.g-seg button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.g-card{background:linear-gradient(#15100a,#0e0a06) padding-box,linear-gradient(135deg,var(--o),var(--y) 50%,#6b3300) border-box;border:1.5px solid transparent;border-radius:24px;padding:26px;box-shadow:0 30px 90px rgba(255,138,31,.2),0 0 0 1px rgba(0,0,0,.4);position:relative;z-index:3}
+.g-tabs{display:flex;gap:6px;background:#0a0704;border-radius:14px;padding:5px;margin-bottom:18px}
+.g-tabs button{flex:1;border:0;background:transparent;color:#cdb893;padding:10px;border-radius:10px;font:700 .92rem 'Outfit';cursor:pointer}
+.g-tabs button.on{background:linear-gradient(135deg,var(--o),var(--y));color:#1a0e00}
+.g-card h2{font-family:'Bricolage Grotesque','Outfit';font-size:1.45rem;font-weight:800}
+.g-card p.sub{font-size:.88rem;color:#bda885;margin:4px 0 16px}
+.g-seg{display:flex;gap:8px;margin-bottom:14px}
+.g-seg button{flex:1;padding:9px;border-radius:10px;border:1.5px solid #3b2c18;background:#0a0704;color:#d9c3a0;font:600 .86rem 'Outfit';cursor:pointer}
+.g-seg button.on{border-color:var(--y);color:var(--y);background:rgba(255,201,60,.08)}
+.g-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g-grid .full{grid-column:1/-1}
+.g-field label{display:block;font-size:.8rem;font-weight:600;color:#e8d4b0;margin-bottom:5px}
+.g-in{width:100%;padding:12px 13px;border-radius:12px;background:#080604;border:1.5px solid #3b2c18;color:#fff;font:500 .95rem 'Outfit';transition:border-color .2s,box-shadow .2s}
+.g-in:focus{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,201,60,.18);outline:none}
+.g-msg{min-height:20px;margin:10px 0 2px;font-size:.86rem;color:#ff9b8a}
+.g-msg.ok{color:#8be0a8}
+.g-card .g-btn{width:100%;margin-top:6px}
+.g-hint{font-size:.76rem;color:#a89472;margin-top:10px;line-height:1.45}
+.g-pane[hidden]{display:none}
+/* cena ilustrada */
+.g-scene{position:absolute;left:-24px;right:-24px;bottom:0;height:170px;z-index:1;pointer-events:none}
+.g-scene svg.land{position:absolute;inset:0;width:100%;height:100%}
+.g-kids{position:absolute;left:6%;right:6%;bottom:6px;display:flex;justify-content:space-between;align-items:flex-end}
+.kid{width:74px;height:auto;overflow:visible}
+.kid .kb{animation:kbob 1.6s ease-in-out infinite;animation-delay:var(--d,0s);transform-origin:35px 120px}
+.kid .arm{transform-origin:50px 52px;animation:kwave 1s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.sun{animation:sunp 5s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes kbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes kwave{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+@keyframes sunp{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+/* pilares */
+.g-sec{position:relative;z-index:2;padding:70px 0}
+.g-sec h2{font-family:'Bricolage Grotesque','Outfit';font-weight:800;font-size:clamp(1.7rem,3.4vw,2.6rem);letter-spacing:-.02em;max-width:22ch;line-height:1.08}
+.g-sec>.g-wrap>p{max-width:60ch;color:#e0cfb0;line-height:1.65;margin-top:12px}
+.g-pill{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}
+.g-pill article{background:rgba(20,14,8,.72);backdrop-filter:blur(12px);border:1px solid rgba(255,138,31,.28);border-radius:20px;padding:24px;transition:transform .25s,border-color .25s}
+.g-pill article:hover{transform:translateY(-5px);border-color:var(--y)}
+.g-pill i{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;font-style:normal;font-size:1.7rem;background:linear-gradient(135deg,var(--o),var(--y));margin-bottom:14px}
+.g-pill h3{font-weight:800;font-size:1.15rem;margin-bottom:6px}
+.g-pill p{font-size:.93rem;line-height:1.6;color:#d8c6a6}
+/* jornada */
+.g-map-wrap{margin-top:26px;border-radius:24px;overflow:hidden;border:1.5px solid rgba(255,201,60,.4);box-shadow:0 30px 80px rgba(0,0,0,.6);position:relative;background:#050403}
+#gMap{height:min(60vh,540px);min-height:360px;background:#050403}
+.g-cap{position:absolute;left:16px;bottom:16px;max-width:min(380px,calc(100% - 32px));z-index:900;background:rgba(11,9,6,.9);backdrop-filter:blur(10px);border:1px solid rgba(255,201,60,.45);border-radius:16px;padding:14px 16px}
+.g-cap b{display:block;font-family:'Bricolage Grotesque','Outfit';font-size:1.1rem;color:var(--y)}
+.g-cap span{font-size:.88rem;color:#e6d5b6;line-height:1.5}
+.g-stages{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.g-stage{border:1.5px solid #4a361c;background:rgba(20,14,8,.8);color:#e8d4b0;border-radius:999px;padding:8px 15px;font:600 .85rem 'Outfit';cursor:pointer;transition:all .2s}
+.g-stage.on{background:linear-gradient(135deg,var(--o),var(--y));color:#1a0e00;border-color:transparent}
+.g-pin{width:22px;height:22px;border-radius:50%;background:var(--y);border:3px solid var(--o);box-shadow:0 0 0 0 rgba(255,138,31,.7);animation:pin 1.8s infinite}
+@keyframes pin{70%{box-shadow:0 0 0 22px rgba(255,138,31,0)}100%{box-shadow:0 0 0 0 rgba(255,138,31,0)}}
+.g-foot{position:relative;z-index:2;text-align:center;padding:30px 24px 40px;font-size:.8rem;color:#a89472;border-top:1px solid rgba(255,138,31,.2)}
+#gToast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);opacity:0;z-index:30000;background:linear-gradient(135deg,var(--o),var(--y));color:#1a0e00;font:700 .95rem 'Outfit';padding:12px 22px;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.5);transition:all .35s;pointer-events:none}
+#gToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* perfil usuário: sem casos críticos nem exportação */
+body.role-user #link-tab-alerts,body.role-user #sidebar-export-filtered,body.role-user #tab-alerts{display:none!important}
+/* arte 3D no topo do dashboard */
+.hero-banner{position:relative;overflow:hidden;min-height:250px}
+.hero-banner>*:not(.hero-art){position:relative;z-index:2}
+.hero-art{position:absolute;right:0;top:0;bottom:0;width:44%;z-index:1;pointer-events:none}
+.hero-art canvas{width:100%;height:100%;display:block}
+.hero-kids{position:absolute;right:4%;bottom:4px;display:flex;gap:6px;align-items:flex-end}
+.hero-kids .kid{width:62px}
+@media(max-width:960px){.g-hero{grid-template-columns:1fr;padding-bottom:200px}.g-pill{grid-template-columns:1fr}.hero-art{width:100%;opacity:.35}.hero-kids{display:none}}
+@media(max-width:520px){.g-grid{grid-template-columns:1fr}.kid{width:54px}.g-kids .k3,.g-kids .k4{display:none}}
+@media(prefers-reduced-motion:reduce){.kid .kb,.kid .arm,.sun,.g-pin{animation:none}#gate{scroll-behavior:auto}}
+</style>
+
+<div id="gate" role="dialog" aria-label="Boas-vindas ao ComMap">
+  <canvas id="gateCanvas" aria-hidden="true"></canvas>
+  <div class="g-shade"></div>
+
+  <div class="g-wrap">
+    <div class="g-top">
+      <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#FF8A1F"/><circle cx="21" cy="21" r="9" fill="#FFC93C"/><path d="M21 3v6M21 33v6M3 21h6M33 21h6M8 8l4 4M30 30l4 4M34 8l-4 4M12 30l-4 4" stroke="#0b0906" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <div><b>ComMap-TEC</b><span>Friends of Fizi · Kabiria, Nairóbi</span></div>
+    </div>
+
+    <section class="g-hero">
+      <div>
+        <h1 class="g-h1">Uma escola, uma refeição e um caminho <em>para cada criança de Kabiria.</em></h1>
+        <p class="g-lead">A Fizi School fica em Kabiria, comunidade de baixa renda em Nairóbi, no Quênia. Lá, crianças refugiadas e de famílias vulneráveis encontram sala de aula, comida e acolhimento para recomeçar. Este painel transforma as respostas das famílias em mapas e gráficos para que cada decisão da escola parta de dados reais.</p>
+        <div class="g-cta">
+          <button class="g-btn" onclick="document.getElementById('gUser')?.focus()" type="button">Acessar o painel</button>
+          <button class="g-btn ghost" onclick="document.getElementById('gJourney').scrollIntoView()" type="button">Ver o caminho até a escola</button>
+        </div>
+      </div>
+
+      <div class="g-card">
+        <div class="g-tabs" role="tablist">
+          <button type="button" id="tabIn" class="on" role="tab" onclick="gTab('in')">Entrar</button>
+          <button type="button" id="tabUp" role="tab" onclick="gTab('up')">Criar conta</button>
+        </div>
+
+        <div class="g-pane" id="paneIn">
+          <h2>Bem-vindo de volta</h2>
+          <p class="sub">Escolha como deseja entrar.</p>
+          <div class="g-seg" id="gSeg">
+            <button type="button" class="on" data-role="user" onclick="gRole('user')">Usuário</button>
+            <button type="button" data-role="admin" onclick="gRole('admin')">Administrador</button>
+          </div>
+          <form onsubmit="gLogin(event)" autocomplete="on">
+            <div class="g-field"><label for="gUser" id="gUserLbl">Login ou e-mail</label><input class="g-in" id="gUser" autocomplete="username" required></div>
+            <div class="g-field" style="margin-top:12px"><label for="gPass">Senha</label><input class="g-in" id="gPass" type="password" autocomplete="current-password" required></div>
+            <div class="g-msg" id="gMsgIn" role="alert"></div>
+            <button class="g-btn" type="submit">Entrar no painel</button>
+          </form>
+          <p class="g-hint" id="gHintIn">Ainda não tem conta? Use “Criar conta” acima. Usuários visualizam todos os gráficos e mapas da base escolhida.</p>
+        </div>
+
+        <div class="g-pane" id="paneUp" hidden>
+          <h2>Crie seu acesso</h2>
+          <p class="sub">Leva menos de um minuto.</p>
+          <form onsubmit="gRegister(event)" autocomplete="on">
+            <div class="g-grid">
+              <div class="g-field full"><label for="rName">Nome completo</label><input class="g-in" id="rName" autocomplete="name" required minlength="2" maxlength="120"></div>
+              <div class="g-field"><label for="rAge">Idade</label><input class="g-in" id="rAge" type="number" min="1" max="120" required></div>
+              <div class="g-field"><label for="rPhone">Telefone</label><input class="g-in" id="rPhone" type="tel" autocomplete="tel" placeholder="+55 71 90000-0000" required></div>
+              <div class="g-field full"><label for="rAddr">Endereço</label><input class="g-in" id="rAddr" autocomplete="street-address" required maxlength="300"></div>
+              <div class="g-field full"><label for="rEmail">E-mail</label><input class="g-in" id="rEmail" type="email" autocomplete="email" required></div>
+              <div class="g-field"><label for="rLogin">Login</label><input class="g-in" id="rLogin" autocomplete="username" required minlength="3" maxlength="40" pattern="[A-Za-z0-9_.\-]+" title="Letras, números, ponto, hífen ou sublinhado"></div>
+              <div class="g-field"><label for="rPass">Senha</label><input class="g-in" id="rPass" type="password" autocomplete="new-password" required minlength="8"></div>
+            </div>
+            <div class="g-msg" id="gMsgUp" role="alert"></div>
+            <button class="g-btn" type="submit">Criar conta e entrar</button>
+          </form>
+          <p class="g-hint">A senha tem no mínimo 8 caracteres e é guardada criptografada.</p>
+        </div>
+      </div>
+
+      <div class="g-scene" aria-hidden="true">
+        <svg class="land" viewBox="0 0 1200 170" preserveAspectRatio="none">
+          <circle class="sun" cx="1010" cy="60" r="34" fill="#FFC93C"/><circle class="sun" cx="1010" cy="60" r="52" fill="#FF8A1F" opacity=".22"/>
+          <path d="M0 120 C180 80 320 130 520 105 S900 70 1200 112 V170 H0Z" fill="#2a1604"/>
+          <path d="M0 145 C240 118 420 150 640 132 S1000 112 1200 140 V170 H0Z" fill="#150a02"/>
+          <g transform="translate(120 70)"><path d="M0 52 V30 M0 36 Q-18 26 -34 30 M0 34 Q18 22 40 28" stroke="#3a2008" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="-4" cy="22" rx="48" ry="11" fill="#5a3410"/></g>
+          <g transform="translate(560 78)"><rect x="0" y="28" width="150" height="46" fill="#FF8A1F"/><path d="M-10 30 L75 0 L160 30Z" fill="#FFC93C"/><rect x="62" y="46" width="26" height="28" fill="#0b0906"/><rect x="14" y="40" width="26" height="18" fill="#0b0906"/><rect x="110" y="40" width="26" height="18" fill="#0b0906"/><path d="M75 0 V-26" stroke="#fff3dc" stroke-width="3"/><path d="M75 -26 h26 l-6 7 6 7 h-26z" fill="#FFC93C"/></g>
+        </svg>
+        <div class="g-kids" id="gKids"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="g-sec">
+    <div class="g-wrap">
+      <h2>O que acontece dentro da Fizi School</h2>
+      <p>A escola nasceu da convicção de que a educação reconstrói vidas. Para isso funcionar, a criança precisa estar bem alimentada, segura e acompanhada pela família.</p>
+      <div class="g-pill">
+        <article><i>📚</i><h3>Aprender</h3><p>Aulas que dão às crianças, muitas delas refugiadas, um lugar estável para estudar e voltar a sonhar com o futuro.</p></article>
+        <article><i>🍲</i><h3>Comer bem</h3><p>Refeições e materiais escolares ajudam a criança a ficar na escola e a render mais em sala de aula.</p></article>
+        <article><i>🌱</i><h3>Fortalecer as famílias</h3><p>Apoio às mães e cuidadores, incluindo iniciativas de renda e empreendedorismo, para que o ciclo da pobreza seja quebrado em casa.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="g-sec" id="gJourney" style="padding-top:20px">
+    <div class="g-wrap">
+      <h2>Do mapa-múndi até a porta da escola</h2>
+      <p>Acompanhe a viagem: do planeta ao continente, do país à cidade, do bairro até a Fizi School.</p>
+      <div class="g-stages" id="gStages"></div>
+      <div class="g-map-wrap"><div id="gMap" aria-label="Mapa interativo até a Fizi School"></div>
+        <div class="g-cap" aria-live="polite"><b id="gCapT">O planeta</b><span id="gCapD">Começamos de longe.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="g-foot">Plataforma desenvolvida pela Engenharia da UFBA e ComMap-Edu · © 2026 Friends of Fizi Kabiria</div>
+</div>
+<div id="gToast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---------- personagens ---------- */
+function kid(o){o=o||{};var s=o.s||'#8d5524',h=o.h||'#1a1a1a',t=o.t||'#FF8A1F',p=o.p||'#2b2b2b',n=o.n||0;
+return '<svg viewBox="0 0 70 130" class="kid" style="--d:'+(n*.35)+'s" aria-hidden="true"><g class="kb"><ellipse cx="35" cy="125" rx="18" ry="4" fill="#000" opacity=".35"/><rect x="24" y="84" width="8" height="38" rx="4" fill="'+p+'"/><rect x="38" y="84" width="8" height="38" rx="4" fill="'+p+'"/><rect x="18" y="46" width="34" height="46" rx="14" fill="'+t+'"/><rect x="14" y="50" width="8" height="32" rx="4" fill="'+s+'" transform="rotate(8 18 52)"/><g class="arm"><rect x="46" y="48" width="8" height="32" rx="4" fill="'+s+'" transform="rotate(-150 50 52)"/></g><circle cx="35" cy="32" r="17" fill="'+s+'"/><path d="M18 30a17 17 0 0 1 34 0c-6-8-28-8-34 0z" fill="'+h+'"/><circle cx="29" cy="34" r="2" fill="#111"/><circle cx="41" cy="34" r="2" fill="#111"/><path d="M29 41q6 5 12 0" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round"/></g></svg>';}
+var KIDS=[{s:'#8d5524',t:'#FF8A1F',p:'#1d1d1d'},{s:'#6b3e1c',t:'#FFC93C',p:'#33271a',h:'#0a0a0a'},{s:'#a3683a',t:'#e8590c',p:'#222'},{s:'#7a4a22',t:'#fff3dc',p:'#4a2d10'}];
+document.getElementById('gKids').innerHTML=KIDS.map(function(k,i){k.n=i;return '<span class="k'+(i+1)+'">'+kid(k)+'</span>';}).join('');
+
+/* ---------- cena 3D (globo de pontos + partículas) ---------- */
+function mountScene(canvas,opt){opt=opt||{};
+ if(!window.THREE||!canvas)return{start:function(){},stop:function(){}};
+ var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var R=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ var S=new THREE.Scene(),C=new THREE.PerspectiveCamera(45,1,.1,100);C.position.set(opt.cx||0,0,opt.z||6.2);
+ var G=new THREE.Group();S.add(G);var O=new THREE.Color('#FF8A1F'),Y=new THREE.Color('#FFD23F');
+ var N=2400,pos=new Float32Array(N*3),col=new Float32Array(N*3);
+ for(var i=0;i<N;i++){var y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),th=i*2.39996,c=O.clone().lerp(Y,(y+1)/2);
+  pos.set([Math.cos(th)*r*1.6,y*1.6,Math.sin(th)*r*1.6],i*3);col.set([c.r,c.g,c.b],i*3);}
+ var pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));pg.setAttribute('color',new THREE.BufferAttribute(col,3));
+ G.add(new THREE.Points(pg,new THREE.PointsMaterial({size:.034,vertexColors:true,transparent:true,opacity:.95})));
+ G.add(new THREE.Mesh(new THREE.SphereGeometry(1.56,32,32),new THREE.MeshBasicMaterial({color:0x0b0906,transparent:true,opacity:.92})));
+ G.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.64,2),new THREE.MeshBasicMaterial({color:0xFF8A1F,wireframe:true,transparent:true,opacity:.1})));
+ /* Kenya: lat -1.29, lon 36.72 */
+ var ph=(90+1.29)*Math.PI/180,tt=(36.72+180)*Math.PI/180,mx=-1.6*Math.sin(ph)*Math.cos(tt),my=1.6*Math.cos(ph),mz=1.6*Math.sin(ph)*Math.sin(tt);
+ var mk=new THREE.Mesh(new THREE.SphereGeometry(.07,16,16),new THREE.MeshBasicMaterial({color:0xFFF3DC}));mk.position.set(mx,my,mz);G.add(mk);
+ var ring=new THREE.Mesh(new THREE.RingGeometry(.1,.125,40),new THREE.MeshBasicMaterial({color:0xFFC93C,side:THREE.DoubleSide,transparent:true}));ring.position.set(mx*1.01,my*1.01,mz*1.01);ring.lookAt(mx*2,my*2,mz*2);G.add(ring);
+ var base=Math.atan2(-mx,mz);
+ var rings=[],sats=[];
+ [[2.15,.5,0xFFC93C],[2.5,-.9,0xFF8A1F]].forEach(function(d,k){var m=new THREE.Mesh(new THREE.TorusGeometry(d[0],.006,8,160),new THREE.MeshBasicMaterial({color:d[2],transparent:true,opacity:.55}));m.rotation.x=1.2+k*.5;m.rotation.y=d[1];S.add(m);rings.push(m);
+  var s=new THREE.Mesh(new THREE.SphereGeometry(.07,12,12),new THREE.MeshBasicMaterial({color:d[2]}));m.add(s);sats.push({s:s,r:d[0],o:k*3});});
+ var fl=[];for(var j=0;j<16;j++){var g=j%2?new THREE.OctahedronGeometry(.13):new THREE.IcosahedronGeometry(.12),
+  m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:j%3?0xFFC93C:0xFF8A1F,wireframe:true,transparent:true,opacity:.75}));
+  var a=Math.random()*6.28,rr=2.7+Math.random()*1.8;m.userData={a:a,rr:rr,y:(Math.random()-.5)*3.2,sp:.1+Math.random()*.25,ph:Math.random()*6};S.add(m);fl.push(m);}
+ var sp=new Float32Array(700*3);for(var q=0;q<sp.length;q++)sp[q]=(Math.random()-.5)*(q%3==2?12:20);
+ var sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));S.add(new THREE.Points(sg,new THREE.PointsMaterial({size:.025,color:0xFFE2A8,transparent:true,opacity:.55})));
+ var mxp=0,myp=0;addEventListener('pointermove',function(e){mxp=e.clientX/innerWidth-.5;myp=e.clientY/innerHeight-.5;});
+ function fit(){var w=canvas.clientWidth||1,h=canvas.clientHeight||1;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();}
+ fit();addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(canvas);
+ var raf=0,t0=performance.now(),on=false;
+ function frame(now){if(!on)return;raf=requestAnimationFrame(frame);var t=(now-t0)/1000;if(reduce)t=0;
+  G.rotation.y=base+Math.sin(t*.35)*.55;G.rotation.x=.18+Math.sin(t*.2)*.05;G.position.x=opt.gx||0;G.scale.setScalar(opt.k||1);
+  rings.forEach(function(m,i){m.rotation.z=t*(.12+i*.08);m.position.x=G.position.x;});
+  sats.forEach(function(s){var a=t*.6+s.o;s.s.position.set(Math.cos(a)*s.r,Math.sin(a)*s.r,0);});
+  fl.forEach(function(m){var u=m.userData,a=u.a+t*u.sp;m.position.set(Math.cos(a)*u.rr+G.position.x,u.y+Math.sin(t+u.ph)*.2,Math.sin(a)*u.rr*.6);m.rotation.x=t*.6;m.rotation.y=t*.8;});
+  var p=(t*.8)%1;ring.scale.setScalar(1+p*2);ring.material.opacity=1-p;
+  C.position.x=(opt.cx||0)+mxp*.5;C.position.y=-myp*.35;C.lookAt(G.position.x*.4,0,0);R.render(S,C);}
+ return{start:function(){if(on)return;on=true;fit();raf=requestAnimationFrame(frame);},stop:function(){on=false;cancelAnimationFrame(raf);}};}
+var gateScene=mountScene(document.getElementById('gateCanvas'),{gx:1.5,k:1.15,z:6.4});gateScene.start();
+var heroScene=null;
+
+/* ---------- jornada no mapa ---------- */
+var STAGES=[
+ {n:'Mundo',t:'O planeta',d:'Começamos de longe: o mundo visto de cima.',c:[15,10],z:2},
+ {n:'África',t:'Continente africano',d:'No leste da África, onde a linha do Equador atravessa savanas e cidades.',c:[2,22],z:3},
+ {n:'Quênia',t:'Quênia',d:'País da África Oriental, com capital em Nairóbi.',c:[0.3,37.9],z:6},
+ {n:'Nairóbi',t:'Condado de Nairóbi',d:'No Quênia, os condados fazem o papel de estados. Nairóbi é a capital e a maior cidade do país.',c:[-1.2921,36.8219],z:10},
+ {n:'Kabiria',t:'Kabiria, em Dagoretti',d:'Comunidade de baixa renda no lado oeste de Nairóbi.',c:[-1.2905,36.7260],z:14},
+ {n:'Fizi School',t:'Fizi School',d:'Chegamos: é aqui que as crianças estudam, comem e crescem juntas.',c:[-1.29101945,36.72075857],z:17}];
+var gMap=null,gIdx=0,gTimer=null,gDark,gSat;
+function gStage(i,fly){gIdx=i;var s=STAGES[i];
+ document.querySelectorAll('.g-stage').forEach(function(b,k){b.classList.toggle('on',k===i);});
+ document.getElementById('gCapT').textContent=s.t;document.getElementById('gCapD').textContent=s.d;
+ if(!gMap)return;
+ if(i>=4){if(!gMap.hasLayer(gSat))gSat.addTo(gMap);}else if(gMap.hasLayer(gSat))gMap.removeLayer(gSat);
+ if(fly===false)gMap.setView(s.c,s.z);else gMap.flyTo(s.c,s.z,{duration:2.6});}
+function gPlay(){clearInterval(gTimer);gStage(0,false);var i=0;gTimer=setInterval(function(){i++;if(i>=STAGES.length){clearInterval(gTimer);return;}gStage(i);},3800);}
+(function(){var box=document.getElementById('gStages');
+ box.innerHTML=STAGES.map(function(s,i){return '<button type="button" class="g-stage'+(i?'':' on')+'" onclick="clearInterval(gTimer);gStage('+i+')">'+s.n+'</button>';}).join('')+'<button type="button" class="g-btn" style="width:auto;margin:0 0 0 auto;padding:9px 18px" onclick="gPlay()">▶ Iniciar a viagem</button>';
+ var started=false;
+ function init(){if(started||!window.L)return;started=true;
+  gMap=L.map('gMap',{zoomControl:true,scrollWheelZoom:false,worldCopyJump:true,minZoom:2}).setView(STAGES[0].c,STAGES[0].z);
+  gDark=L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap · © CARTO',maxZoom:19}).addTo(gMap);
+  gSat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Imagery © Esri',maxZoom:19});
+  var pin=L.divIcon({className:'',html:'<div class="g-pin"></div>',iconSize:[22,22],iconAnchor:[11,11]});
+  L.marker(STAGES[5].c,{icon:pin}).addTo(gMap).bindPopup('<b>Fizi School</b><br>Kabiria, Nairóbi, Quênia');
+  setTimeout(function(){gMap.invalidateSize();},200);}
+ if('IntersectionObserver' in window){new IntersectionObserver(function(e,o){if(e[0].isIntersecting){init();gPlay();o.disconnect();}},{root:document.getElementById('gate'),threshold:.35}).observe(document.getElementById('gMap'));}else{init();}
+})();
+
+/* ---------- cadastro e login ---------- */
+var gRoleSel='user';
+function gToast(m){var t=document.getElementById('gToast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},3200);}
+function gTab(w){var up=w==='up';document.getElementById('paneIn').hidden=up;document.getElementById('paneUp').hidden=!up;
+ document.getElementById('tabIn').classList.toggle('on',!up);document.getElementById('tabUp').classList.toggle('on',up);}
+function gRole(r){gRoleSel=r;document.querySelectorAll('#gSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.role===r);});
+ document.getElementById('gUserLbl').textContent=r==='admin'?'Usuário administrador':'Login ou e-mail';
+ document.getElementById('gHintIn').textContent=r==='admin'?'O acesso de administrador mantém todas as ferramentas de edição, importação, exportação e casos críticos.':'Ainda não tem conta? Use “Criar conta” acima. Usuários visualizam todos os gráficos e mapas da base escolhida.';}
+function gMsg(id,m,ok){var e=document.getElementById(id);e.textContent=m||'';e.classList.toggle('ok',!!ok);}
+function gBusy(f,b){f.querySelectorAll('button[type=submit]').forEach(function(x){x.disabled=b;x.style.opacity=b?.6:1;});}
+async function gLogin(ev){ev.preventDefault();var f=ev.target;gMsg('gMsgIn','');gBusy(f,true);
+ try{var r=await apiRequest('/api/login',{method:'POST',body:JSON.stringify({username:document.getElementById('gUser').value.trim(),password:document.getElementById('gPass').value,role:gRoleSel})});
+  enterApp(r.role,r.name);}catch(e){gMsg('gMsgIn',e.message);}finally{gBusy(f,false);}}
+async function gRegister(ev){ev.preventDefault();var f=ev.target;gMsg('gMsgUp','');gBusy(f,true);
+ var v=function(i){return document.getElementById(i).value.trim();};
+ try{var r=await apiRequest('/api/register',{method:'POST',body:JSON.stringify({name:v('rName'),age:v('rAge'),address:v('rAddr'),email:v('rEmail'),phone:v('rPhone'),login:v('rLogin'),password:document.getElementById('rPass').value})});
+  enterApp(r.role,r.name);}catch(e){gMsg('gMsgUp',e.message);}finally{gBusy(f,false);}}
+
+function enterApp(role,name){
+ document.body.classList.toggle('role-user',role!=='admin');
+ if(role==='admin'){isAdmin=true;document.getElementById('app-body').classList.add('edit-mode');toggleEditableElements(true);}
+ document.getElementById('gate').classList.add('g-off');gateScene.stop();clearInterval(gTimer);
+ loadDatasetsLocal();
+ if(!heroScene){heroScene=mountScene(document.getElementById('heroCanvas'),{gx:0,k:.78,z:6.6});
+  document.getElementById('heroKids').innerHTML=[KIDS[0],KIDS[1],KIDS[2]].map(function(k,i){k.n=i;return kid(k);}).join('');}
+ heroScene.start();setTimeout(function(){if(window.map)map.invalidateSize();},350);
+ gToast('Bem-vindo(a), '+(name||'')+'!');}
+async function gateLogout(){try{await apiRequest('/api/logout',{method:'POST',body:'{}'});}catch(e){}location.reload();}
+
+/* permissões do perfil usuário */
+(function(){var _exp=exportFilteredData,_sw=switchTab,_aud=typeof runDataAudit==='function'?runDataAudit:null;
+ exportFilteredData=function(){if(!isAdmin){gToast('A exportação é exclusiva do administrador.');return;}return _exp.apply(this,arguments);};
+ switchTab=function(id,el){if(id==='tab-alerts'&&!isAdmin){gToast('Casos críticos são exclusivos do administrador.');return;}return _sw.apply(this,arguments);};
+ if(_aud)runDataAudit=function(){if(!isAdmin)return;return _aud.apply(this,arguments);};})();
+
+/* sessão já aberta? */
+fetch('/api/me',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){if(d&&d.authenticated)enterApp(d.role,d.name);}).catch(function(){});
+</script>
+
 </body>
 </html>
