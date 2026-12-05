@@ -1836,6 +1836,43 @@ body.role-user #link-tab-alerts,body.role-user #sidebar-export-filtered,body.rol
 .g-card .g-seg+form,.g-card .g-pane{flex:0 0 auto}
 @media(max-width:1100px),(max-height:620px){.g-about .g-mapp{height:52vh;flex:0 0 auto}.g-card .g-ground{margin-top:14px}}
 @media(prefers-reduced-motion:reduce){.kid .kb,.kid .arm,.g-pin{animation:none}}
+
+/* ===== Login compacto: 2 caixas iguais, lado a lado, 40% menores, fundo 3D visível ===== */
+@media(min-width:1101px) and (min-height:621px){
+ .g-shade{background:radial-gradient(ellipse at 50% 50%,rgba(11,9,6,0),rgba(11,9,6,.55) 90%)}
+ .g-main{display:flex!important;flex-direction:row;align-items:center;justify-content:center;gap:16px;padding:0 22px 2vh}
+ .g-main>.g-panel{flex:0 0 auto;width:max(32vw,420px);height:64vh;min-height:520px;max-height:calc(100% - 8px)}
+ /* translúcidas para o globo e as partículas 3D aparecerem ao redor e por trás */
+ .g-main>.g-panel{background:rgba(16,11,7,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1.5px solid rgba(255,201,60,.5);box-shadow:0 14px 50px rgba(0,0,0,.45),0 0 40px rgba(255,138,31,.12)}
+ .g-main>.g-card{background:rgba(16,11,7,.64)}
+ /* conteúdo proporcionalmente menor */
+ .g-about{overflow:auto;padding:14px 16px}
+ .g-about .g-tabs{margin-bottom:10px}
+ .g-abody h1{font-size:clamp(1.05rem,1.35vw,1.3rem);margin-bottom:8px}
+ .g-abody p{font-size:.8rem;line-height:1.5;margin-bottom:7px}
+ .g-chips span{font-size:.72rem;padding:4px 9px}
+ .g-about .g-mapp{flex:1 0 210px;min-height:210px;margin-top:10px}
+ .g-card{padding:12px 16px}
+ .g-card .brand img{height:52px}
+ .g-card h2{font-size:1.1rem}
+ .g-card .g-ground{flex:0 0 58px;height:58px;margin:auto -16px -12px}
+ .g-card .kid{width:38px}
+ .g-card .g-ground .g-kids{bottom:4px}
+}
+/* legenda e botões do mapa menores */
+.g-about .g-ov{gap:4px;left:6px;right:6px;top:6px}
+.g-about .g-stage{padding:3px 8px;font-size:.66rem;border-width:1px}
+.g-about .g-play{padding:4px 9px;font-size:.66rem}
+.g-about .g-cap{left:6px;bottom:6px;padding:5px 9px;max-width:min(190px,calc(100% - 12px));border-radius:10px}
+.g-about .g-cap b{font-size:.78rem}
+.g-about .g-cap span{font-size:.66rem;line-height:1.35}
+.g-about .g-mapp .leaflet-control-zoom{margin-top:32px!important;margin-left:6px}
+.g-about .leaflet-control-zoom a{width:24px;height:24px;line-height:24px;font-size:15px}
+.g-about .leaflet-control-attribution{font-size:9px}
+/* contorno das localidades */
+.g-outline{animation:goutline .9s ease .4s both}
+@keyframes goutline{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.g-outline{animation:none}}
 </style>
 
 <div id="gate" role="dialog" aria-label="Boas-vindas ao ComMap">
@@ -1927,6 +1964,7 @@ body.role-user #link-tab-alerts,body.role-user #sidebar-export-filtered,body.rol
 <div id="gToast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script>
 /* ---------- personagens ---------- */
 function kid(o){o=o||{};var s=o.s||'#8d5524',h=o.h||'#1a1a1a',t=o.t||'#FF8A1F',p=o.p||'#2b2b2b',n=o.n||0;
@@ -1989,12 +2027,63 @@ var STAGES=[
  {n:'Kabiria',t:'Kabiria, em Dagoretti',d:'Comunidade de baixa renda no lado oeste de Nairóbi.',c:[-1.2905,36.7260],z:14},
  {n:'Fizi School',t:'Fizi School',d:'Chegamos: é aqui que as crianças estudam, comem e crescem juntas.',c:[-1.29101945,36.72075857],z:17}];
 var gMap=null,gTimer=null,gSat=null,gBase=null,gOsm=null,gAuto=true;
+
+/* ---- contornos das localidades (África, Quênia, Nairóbi, Kabiria); o mapa-múndi inicial não tem contorno ---- */
+var OUT_KEYS=[null,'africa','kenya','nairobi','kabiria',null];
+var OUT_MAXZ=[0,8,8,12,15.5,18];
+var OUT_STYLE={color:'#FFC93C',weight:2.5,opacity:.95,fillColor:'#FF8A1F',fillOpacity:.14,className:'g-outline',interactive:false,lineJoin:'round'};
+/* códigos numéricos ISO 3166-1 dos países africanos (world-atlas) */
+var AF_IDS=['012','024','204','072','854','108','120','132','140','148','174','178','180','262','818','226','232','748','231','266','270','288','324','624','384','404','426','430','434','450','454','466','478','480','504','508','516','562','566','646','678','686','690','694','706','710','728','729','834','768','788','800','894','716','732'];
+/* plano B (aproximado) caso a base do OpenStreetMap não responda */
+var NAIROBI_FALLBACK={type:'Polygon',coordinates:[[[36.790,-1.163],[36.840,-1.170],[36.900,-1.190],[36.960,-1.185],[37.010,-1.230],[37.050,-1.290],[37.100,-1.330],[37.100,-1.400],[37.020,-1.440],[36.930,-1.445],[36.840,-1.430],[36.760,-1.400],[36.680,-1.350],[36.650,-1.290],[36.660,-1.220],[36.710,-1.180],[36.790,-1.163]]]};
+var gOut=null,gCur=-1,gGeoP={},gGeoV={},gNomQ=Promise.resolve();
+function gPad(id){return String(id).padStart(3,'0');}
+function gTopo(){return gGeoP._t||(gGeoP._t=(window.topojson?fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json').then(function(r){return r.json();}):Promise.reject()).catch(function(){return null;}));}
+/* Nominatim (OpenStreetMap): 1 requisição por vez, no máximo 1 por segundo */
+function gNom(q){
+ var p=gNomQ.then(function(){return fetch('https://nominatim.openstreetmap.org/search?format=geojson&polygon_geojson=1&polygon_threshold=0.0003&limit=6&accept-language=pt-BR&q='+encodeURIComponent(q));})
+  .then(function(r){return r.json();})
+  .then(function(fc){return (fc.features||[]).filter(function(x){return x.geometry&&/Polygon/.test(x.geometry.type);}).map(function(x){return x.geometry;});})
+  .catch(function(){return [];});
+ gNomQ=p.then(function(){return new Promise(function(r){setTimeout(r,1100);});});
+ return p;}
+function gPick(ck,q,ok,fb){
+ try{var c=localStorage.getItem(ck);if(c)return Promise.resolve(JSON.parse(c));}catch(e){}
+ return gNom(q).then(function(list){var g=list.find(ok);if(g){try{localStorage.setItem(ck,JSON.stringify(g));}catch(e){}return g;}return fb;});}
+function gGeo(key){
+ if(gGeoP[key])return gGeoP[key];
+ var p;
+ if(key==='africa'||key==='kenya'){
+  p=gTopo().then(function(t){if(!t||!window.topojson)return null;
+   var sel=t.objects.countries.geometries.filter(function(x){return key==='kenya'?gPad(x.id)==='404':(AF_IDS.indexOf(gPad(x.id))>-1||(x.properties&&x.properties.name==='Somaliland'));});
+   return sel.length?topojson.merge(t,sel):null;});
+ }else if(key==='nairobi'){
+  p=gPick('fiziGeo1:nairobi','Nairobi County, Kenya',function(g){var b=L.geoJSON(g).getBounds();return b.contains(L.latLng(STAGES[5].c[0],STAGES[5].c[1]))&&(b.getNorth()-b.getSouth())<.6;},NAIROBI_FALLBACK);
+ }else{
+  p=gPick('fiziGeo1:kabiria','Kabiria, Nairobi, Kenya',function(g){var b=L.geoJSON(g).getBounds(),c=b.getCenter();return Math.abs(c.lat-STAGES[4].c[0])<.03&&Math.abs(c.lng-STAGES[4].c[1])<.03&&(b.getNorth()-b.getSouth())<.08;},{type:'circle'});
+ }
+ p=p.then(function(g){gGeoV[key]=g;return g;});
+ return (gGeoP[key]=p);}
+function gClearOut(){if(gOut&&gMap)gMap.removeLayer(gOut);gOut=null;}
+function gDraw(g){
+ if(!g||!gMap)return null;
+ gOut=(g.type==='circle')?L.circle(STAGES[4].c,Object.assign({},OUT_STYLE,{radius:900,dashArray:'6 6'})):L.geoJSON(g,OUT_STYLE);
+ gOut.addTo(gMap);return gOut.getBounds();}
+function gMove(i,fly,b){var s=STAGES[i];
+ if(b&&b.isValid()){var o={padding:[16,16],maxZoom:OUT_MAXZ[i]};
+  if(fly===false)gMap.fitBounds(b,o);else gMap.flyToBounds(b,Object.assign({duration:2},o));}
+ else if(fly===false)gMap.setView(s.c,s.z);else gMap.flyTo(s.c,s.z,{duration:2});}
 function gStage(i,fly){var s=STAGES[i];
  document.querySelectorAll('.g-stage').forEach(function(b,k){b.classList.toggle('on',k===i);});
  document.getElementById('gCapT').textContent=s.t;document.getElementById('gCapD').textContent=s.d;
  if(!gMap)return;
  if(i>=4){if(!gMap.hasLayer(gSat))gSat.addTo(gMap);}else if(gMap.hasLayer(gSat))gMap.removeLayer(gSat);
- if(fly===false)gMap.setView(s.c,s.z);else gMap.flyTo(s.c,s.z,{duration:2});}
+ gCur=i;gClearOut();
+ var key=OUT_KEYS[i];
+ if(!key){gMove(i,fly);return;}
+ if(gGeoV[key]){gMove(i,fly,gDraw(gGeoV[key]));return;}
+ gMove(i,fly);
+ gGeo(key).then(function(g){if(gCur!==i||!g)return;gClearOut();gMove(i,true,gDraw(g));});}
 function gStop(){clearInterval(gTimer);}
 function gPlay(){gStop();gStage(0,false);var i=0;gTimer=setInterval(function(){i++;if(i>=STAGES.length){gStop();return;}gStage(i);},3400);}
 (function(){var box=document.getElementById('gStages');
@@ -2005,6 +2094,8 @@ function gPlay(){gStop();gStage(0,false);var i=0;gTimer=setInterval(function(){i
  gBase=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',Object.assign({attribution:'Tiles © Esri',maxNativeZoom:16},opt)).addTo(gMap);
  gBase.on('tileerror',function(){if(!gOsm){gOsm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(gMap);gOsm.bringToBack();}});
  gSat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',Object.assign({attribution:'Imagery © Esri',maxNativeZoom:18},opt));
+ gMap.attributionControl.addAttribution('Limites © OpenStreetMap · Natural Earth');
+ ['africa','kenya','nairobi','kabiria'].forEach(function(k){gGeo(k);}); /* pré-carrega os contornos */
  var pin=L.divIcon({className:'',html:'<div class="g-pin"></div>',iconSize:[22,22],iconAnchor:[11,11]});
  L.marker(STAGES[5].c,{icon:pin}).addTo(gMap).bindPopup('<b>Fizi School</b><br>Kabiria, Nairóbi, Quênia');
  [150,500,1200].forEach(function(t){setTimeout(function(){gMap.invalidateSize();},t);});
