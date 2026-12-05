@@ -1,4 +1,5 @@
 import os
+import re
 import secrets
 import threading
 import time
@@ -10,6 +11,7 @@ from pathlib import Path
 import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
+from werkzeug.security import check_password_hash, generate_password_hash
 from flask import Flask, jsonify, request, session, send_from_directory
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -43,6 +45,22 @@ def init_db():
                 updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id SERIAL PRIMARY KEY,
+                name TEXT NOT NULL,
+                age INTEGER NOT NULL,
+                address TEXT NOT NULL,
+                email TEXT NOT NULL,
+                phone TEXT NOT NULL,
+                login TEXT NOT NULL,
+                password_hash TEXT NOT NULL,
+                role TEXT NOT NULL DEFAULT 'user',
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        """)
+        conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS users_login_uq ON users (LOWER(login))")
+        conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS users_email_uq ON users (LOWER(email))")
         conn.execute("""
             CREATE TABLE IF NOT EXISTS cms_content (
                 element_id TEXT PRIMARY KEY,
@@ -198,6 +216,15 @@ def admin_required(fn):
     return wrapper
 
 
+def login_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if session.get("role") not in ("admin", "user"):
+            return jsonify(error="Entre na sua conta para ver os dados."), 401
+        return fn(*args, **kwargs)
+    return wrapper
+
+
 @app.get("/")
 def index():
     return send_from_directory(BASE_DIR, "index.html")
@@ -227,20 +254,108 @@ def health():
         return jsonify(status="error", database="unavailable"), 503
 
 
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+LOGIN_RE = re.compile(r"^[A-Za-z0-9_.\-]{3,40}$")
+
+
+@app.post("/api/register")
+def register():
+    body = request.get_json(silent=True) or {}
+    name = str(body.get("name", "")).strip()
+    address = str(body.get("address", "")).strip()
+    email = str(body.get("email", "")).strip()
+    phone = str(body.get("phone", "")).strip()
+    login_name = str(body.get("login", "")).strip()
+    password = str(body.get("password", ""))
+    try:
+        age = int(body.get("age"))
+    except (TypeError, ValueError):
+        age = 0
+    if not (2 <= len(name) <= 120):
+        return jsonify(error="Informe seu nome completo."), 400
+    if not (1 <= age <= 120):
+        return jsonify(error="Informe uma idade válida."), 400
+    if not (3 <= len(address) <= 300):
+        return jsonify(error="Informe seu endereço."), 400
+    if len(email) > 200 or not EMAIL_RE.match(email):
+        return jsonify(error="Informe um e-mail válido."), 400
+    if len(re.sub(r"\D", "", phone)) < 6 or len(phone) > 30:
+        return jsonify(error="Informe um telefone válido."), 400
+    if not LOGIN_RE.match(login_name):
+        return jsonify(error="O login deve ter de 3 a 40 letras, números, ponto, hífen ou sublinhado."), 400
+    if login_name.lower() == os.environ.get("ADMIN_USER", "admin").lower():
+        return jsonify(error="Esse login não está disponível."), 409
+    if len(password) < 8 or len(password) > 200:
+        return jsonify(error="A senha precisa ter pelo menos 8 caracteres."), 400
+    try:
+        with db() as conn:
+            clash = conn.execute(
+                "SELECT login, email FROM users WHERE LOWER(login) = LOWER(%s) OR LOWER(email) = LOWER(%s)",
+                (login_name, email),
+            ).fetchone()
+            if clash:
+                if clash["login"].lower() == login_name.lower():
+                    return jsonify(error="Esse login já está em uso. Escolha outro."), 409
+                return jsonify(error="Esse e-mail já tem cadastro. Use “Entrar”."), 409
+            conn.execute(
+                """INSERT INTO users (name, age, address, email, phone, login, password_hash)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s)""",
+                (name, age, address, email, phone, login_name, generate_password_hash(password)),
+            )
+    except psycopg.errors.UniqueViolation:
+        return jsonify(error="Login ou e-mail já cadastrado."), 409
+    except Exception:
+        app.logger.exception("Falha ao cadastrar usuário")
+        return jsonify(error="Não foi possível criar a conta agora. Tente novamente."), 500
+    session.clear()
+    session["role"] = "user"
+    session["name"] = name
+    return jsonify(ok=True, role="user", name=name)
+
+
 @app.post("/api/login")
 def login():
     body = request.get_json(silent=True) or {}
-    username = os.environ.get("ADMIN_USER", "admin")
-    # Credencial inicial provisória; ADMIN_PASSWORD no Render pode substituí-la.
-    # Troque a senha provisória após o primeiro acesso.
-    password = os.environ.get("ADMIN_PASSWORD", "provisoria1")
-    supplied_user = str(body.get("username", ""))
+    role = "admin" if body.get("role") == "admin" else "user"
+    supplied_user = str(body.get("username", "")).strip()
     supplied_password = str(body.get("password", ""))
-    if not secrets.compare_digest(supplied_user, username) or not secrets.compare_digest(supplied_password, password):
-        return jsonify(error="Usuário ou senha incorretos."), 401
+
+    if role == "admin":
+        username = os.environ.get("ADMIN_USER", "admin")
+        # Credencial inicial provisória; ADMIN_PASSWORD no Render pode substituí-la.
+        # Troque a senha provisória após o primeiro acesso.
+        password = os.environ.get("ADMIN_PASSWORD", "provisoria1")
+        if not secrets.compare_digest(supplied_user, username) or not secrets.compare_digest(supplied_password, password):
+            return jsonify(error="Usuário ou senha incorretos."), 401
+        session.clear()
+        session["is_admin"] = True
+        session["role"] = "admin"
+        session["name"] = "Administrador"
+        return jsonify(ok=True, role="admin", name="Administrador")
+
+    try:
+        with db() as conn:
+            row = conn.execute(
+                "SELECT name, password_hash FROM users WHERE LOWER(login) = LOWER(%s) OR LOWER(email) = LOWER(%s)",
+                (supplied_user, supplied_user),
+            ).fetchone()
+    except Exception:
+        app.logger.exception("Falha ao consultar usuário")
+        return jsonify(error="Não foi possível entrar agora. Tente novamente."), 500
+    if not row or not check_password_hash(row["password_hash"], supplied_password):
+        return jsonify(error="Login ou senha incorretos."), 401
     session.clear()
-    session["is_admin"] = True
-    return jsonify(ok=True)
+    session["role"] = "user"
+    session["name"] = row["name"]
+    return jsonify(ok=True, role="user", name=row["name"])
+
+
+@app.get("/api/me")
+def me():
+    role = session.get("role")
+    if role not in ("admin", "user"):
+        return jsonify(authenticated=False)
+    return jsonify(authenticated=True, role=role, name=session.get("name", ""))
 
 
 @app.post("/api/logout")
@@ -250,6 +365,7 @@ def logout():
 
 
 @app.get("/api/datasets")
+@login_required
 def list_datasets():
     try:
         with db() as conn:
