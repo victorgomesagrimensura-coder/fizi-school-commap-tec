@@ -1823,6 +1823,18 @@ body.role-user #link-tab-alerts,body.role-user #sidebar-export-filtered,body.rol
  .g-mapp{height:62vh;min-height:340px;flex:0 0 auto}.g-about{flex:0 0 auto}.g-abody{overflow:visible}.g-card{order:-1;overflow:visible}
  .g-uni small{display:none}.hero-art{width:100%;opacity:.35}.hero-kids{display:none}}
 @media(max-height:760px) and (min-width:1101px){.g-ground{display:none}.g-card .brand img{height:56px}}
+
+.g-main{grid-template-columns:minmax(0,1fr) 372px!important}
+.g-about .g-abody{flex:0 0 auto;overflow:visible}
+.g-about .g-mapp{flex:1 1 220px;min-height:220px;margin-top:12px;border-radius:14px;border:1px solid rgba(255,201,60,.35)}
+.g-about .g-ov{left:8px;right:8px;top:8px}
+.g-about .g-stage{padding:4px 10px;font-size:.74rem}.g-about .g-play{padding:5px 11px;font-size:.74rem}
+.g-about .g-mapp .leaflet-control-zoom{margin-top:44px!important}
+.g-about .g-cap{left:8px;bottom:8px;padding:8px 12px;max-width:min(300px,calc(100% - 16px))}
+.g-about .g-cap span{font-size:.78rem}
+.g-card .g-ground{margin:auto -18px -16px;flex:0 0 84px;border-radius:0 0 18px 18px}
+.g-card .g-seg+form,.g-card .g-pane{flex:0 0 auto}
+@media(max-width:1100px),(max-height:620px){.g-about .g-mapp{height:52vh;flex:0 0 auto}.g-card .g-ground{margin-top:14px}}
 @media(prefers-reduced-motion:reduce){.kid .kb,.kid .arm,.g-pin{animation:none}}
 </style>
 
@@ -1859,14 +1871,13 @@ body.role-user #link-tab-alerts,body.role-user #sidebar-export-filtered,body.rol
         <p>Este painel cruza essas respostas em mapas, distâncias e gráficos. Assim, a escola vê onde estão as crianças com menos refeições e decide onde apoiar primeiro.</p>
         <div class="g-chips"><span>🗺️ Mapas</span><span>🍲 Risco alimentar</span><span>🚶 Acesso à escola</span></div>
       </div>
-      <div class="g-ground" aria-hidden="true"><div class="g-kids" id="gKids"></div></div>
-    </section>
-
     <section class="g-panel g-mapp" aria-label="Mapa interativo até a Fizi School">
       <div id="gMap"></div>
       <div class="g-ov" id="gStages"></div>
       <div class="g-cap" aria-live="polite"><b id="gCapT">O planeta</b><span id="gCapD">Começamos de longe.</span></div>
     </section>
+    </section>
+
 
     <section class="g-panel g-card" aria-label="Acesso ao painel">
       <div class="brand"><img src="/static/1_logo_color_ComMap.png" alt="Logo do ComMap" onerror="this.style.display='none'"></div>
@@ -1909,6 +1920,7 @@ body.role-user #link-tab-alerts,body.role-user #sidebar-export-filtered,body.rol
         </form>
         <p class="g-hint">Senha com no mínimo 8 caracteres, guardada criptografada.</p>
       </div>
+      <div class="g-ground" aria-hidden="true"><div class="g-kids" id="gKids"></div></div>
     </section>
   </main>
 </div>
